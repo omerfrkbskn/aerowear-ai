@@ -1,0 +1,16 @@
+{
+  "name": "Aerowear AI",
+  "short_name": "Aerowear",
+  "description": "Hava nasıl olursa olsun, tarzın hazır. Yapay zekâ destekli akıllı gardırop ve günlük kombin asistanı.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#FAF9F6",
+  "theme_color": "#1A2B4C",
+  "icons": [
+    {
+      "src": "/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ]
+}
