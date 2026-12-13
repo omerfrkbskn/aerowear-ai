@@ -1,8 +1,8 @@
-# HavaStil AI
+# Aerowear AI
 **Yapay Zekâ Destekli Akıllı Gardırop ve Günlük Kombin Asistanı**  
 > *"Hava nasıl olursa olsun, tarzın hazır."*
 
-HavaStil AI, kullanıcıların kendi dijital gardıroplarını oluşturabildiği, Open-Meteo üzerinden alınan günlük ve saatlik hava tahminlerine göre otomatik kişiselleştirilmiş kombinler üreten tam yığın (Full-Stack) bir web ve PWA uygulamasıdır.
+Aerowear AI, kullanıcıların kendi dijital gardıroplarını oluşturabildiği, Open-Meteo üzerinden alınan günlük ve saatlik hava tahminlerine göre otomatik kişiselleştirilmiş kombinler üreten tam yığın (Full-Stack) bir web ve PWA uygulamasıdır.
 
 ---
 
