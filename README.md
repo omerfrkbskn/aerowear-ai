@@ -41,8 +41,10 @@ uygulama/
 
 ## Kurulum ve Çalıştırma
 
+> **Hızlı Kurulum (Windows):** Projeyi indirdikten sonra tek tıkla tüm bağımlılıkları ve veritabanını otomatik kurmak için ana dizindeki `Kurulum.bat` dosyasına çift tıklayabilir, ardından `Başlat.bat` ile uygulamayı çalıştırabilirsiniz.
+
 ### 1. Ortam Değişkenleri
-Kök dizindeki `.env.example` dosyasını inceleyerek `backend/.env` dosyasını kendi ortamınıza göre düzenleyebilirsiniz. Varsayılan geliştirme veritabanı SQLite (`sqlite:///./havastil.db`) olarak ayarlıdır; prodüksiyon için `DATABASE_URL` değerini PostgreSQL bağlantı dizesine çevirebilirsiniz.
+Kök dizindeki `.env.example` dosyasını inceleyerek `backend/.env` dosyasını kendi ortamınıza göre düzenleyebilirsiniz. Varsayılan geliştirme veritabanı SQLite (`sqlite:///./aerowear.db`) olarak ayarlıdır; prodüksiyon için `DATABASE_URL` değerini PostgreSQL bağlantı dizesine çevirebilirsiniz.
 
 ### 2. Backend Kurulumu (Python / FastAPI)
 ```powershell
@@ -71,7 +73,7 @@ Backend testleri bölüm 16'daki tüm senaryoları (22°C ılık hava, 5°C soğ
 
 ```powershell
 cd backend
-.\.venv\Scripts\python.exe -m pytest -v tests\test_havastil.py
+.\.venv\Scripts\python.exe -m pytest -v tests\test_aerowear.py
 ```
 
 Frontend üretim derlemesi kontrolü:
