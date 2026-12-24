@@ -13,6 +13,7 @@ from app.schemas import (
     OutfitOut,
 )
 from app.services.auth_service import get_current_user
+from app.rag.service import rag_service
 from app.services.outfit_engine import OutfitGenerator
 from app.services.weather_service import WeatherService
 
@@ -27,6 +28,41 @@ def _today_str(user: User) -> str:
     except Exception:
         tz = pytz.timezone("Europe/Istanbul")
     return datetime.now(tz).strftime("%Y-%m-%d")
+
+
+async def _enrich_outfit_with_rag(outfit: Outfit, weather) -> Outfit:
+    """Kombin açıklamasını RAG + yerel LLM + cevap kontrol hattı ile zenginleştirir.
+
+    Herhangi bir hata olursa mevcut kural tabanlı açıklama korunur; uç nokta çökmez.
+    """
+    try:
+        outfit_items = [
+            {
+                "name": oi.clothing_item.name,
+                "category": oi.clothing_item.category,
+                "subcategory": oi.clothing_item.subcategory,
+                "fabric": oi.clothing_item.fabric,
+                "wind_resistance": oi.clothing_item.wind_resistance or "low",
+                "warmth_level": oi.clothing_item.warmth_level,
+            }
+            for oi in outfit.items
+            if oi.clothing_item is not None
+        ]
+        weather_dict = weather.model_dump() if hasattr(weather, "model_dump") else dict(weather or {})
+        result = await rag_service.enrich_explanation(
+            outfit_items=outfit_items,
+            weather=weather_dict,
+            base_explanation=outfit.explanation,
+            top_k=3,
+        )
+        explanation = result.get("explanation") or outfit.explanation
+        sources = result.get("sources") or []
+        if sources and "Kaynak" not in explanation:
+            explanation = explanation + " Kaynaklar: " + "; ".join(sources)
+        outfit.explanation = explanation
+    except Exception:
+        pass
+    return outfit
 
 
 @router.get("/today", response_model=OutfitGenerationOut)
@@ -63,6 +99,11 @@ async def get_today_outfit(
             missing_categories=missing,
             message=f"Gardırobunda bugünkü hava koşullarına uygun {missing_txt} bulunamadı. Lütfen gardırobuna kıyafet ekle.",
         )
+
+    outfit = await _enrich_outfit_with_rag(outfit, weather)
+    db.add(outfit)
+    db.commit()
+    db.refresh(outfit)
 
     return OutfitGenerationOut(
         outfit=outfit,
@@ -109,6 +150,11 @@ async def generate_alternative_outfit(
             missing_categories=missing,
             message=f"Alternatif kombin için gardırobunda yeterli {missing_txt} bulunamadı.",
         )
+    outfit = await _enrich_outfit_with_rag(outfit, weather)
+    db.add(outfit)
+    db.commit()
+    db.refresh(outfit)
+
     return OutfitGenerationOut(
         outfit=outfit,
         missing_categories=missing,

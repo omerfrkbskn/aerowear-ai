@@ -6,7 +6,7 @@ import app.models  # noqa: F401
 def init_db() -> None:
     Base.metadata.create_all(bind=engine)
     ensure_schema_migrations(engine)
-    print("HavaStil AI veritabanı tabloları ve sütun geçişleri başarıyla tamamlandı.")
+    print("Aerowear AI veritabanı tabloları ve sütun geçişleri başarıyla tamamlandı.")
 
 
 if __name__ == "__main__":

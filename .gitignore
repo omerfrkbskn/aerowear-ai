@@ -1,5 +1,6 @@
 # Ortam değişkenleri (API anahtarları)
 .env
+backend/.env
 .env.local
 
 # Python sanal ortamı ve önbellek
@@ -18,3 +19,6 @@ uploads/
 
 .next/
 .vs/
+.pytest_cache/
+.cloud-attachments/
+.freebuff/

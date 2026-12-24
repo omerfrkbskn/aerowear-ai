@@ -1,6 +1,8 @@
 from datetime import datetime
 from typing import Any, Dict, List, Optional
-from pydantic import BaseModel, EmailStr, Field
+from pydantic import BaseModel, ConfigDict, EmailStr, Field, model_validator
+
+from app.domain.clothing import derive_wind_resistance, normalize_wind_resistance
 
 
 # --- Auth & User ---
@@ -52,8 +54,7 @@ class UserPreferenceOut(UserPreferenceBase):
     id: int
     user_id: int
 
-    class Config:
-        from_attributes = True
+    model_config = ConfigDict(from_attributes=True)
 
 
 class UserProfileUpdate(BaseModel):
@@ -87,8 +88,7 @@ class UserOut(BaseModel):
     created_at: datetime
     preferences: Optional[UserPreferenceOut] = None
 
-    class Config:
-        from_attributes = True
+    model_config = ConfigDict(from_attributes=True)
 
 
 class TokenOut(BaseModel):
@@ -108,10 +108,20 @@ class ClothingItemBase(BaseModel):
     thickness: str = "orta"  # ince, orta, kalın
     warmth_level: int = Field(3, ge=1, le=5)
     rain_resistant: bool = False
+    # none / low / medium / high; boş bırakılırsa kumaş türünden otomatik türetilir.
+    wind_resistance: Optional[str] = None
     style: str = "günlük"
     image_url: Optional[str] = None
     favorite: bool = False
     active: bool = True
+
+    @model_validator(mode="after")
+    def fill_wind_resistance(self):
+        normalized = normalize_wind_resistance(self.wind_resistance)
+        self.wind_resistance = normalized or derive_wind_resistance(
+            self.fabric, self.subcategory, self.rain_resistant
+        )
+        return self
 
 
 class ClothingItemCreate(ClothingItemBase):
@@ -128,6 +138,7 @@ class ClothingItemUpdate(BaseModel):
     thickness: Optional[str] = None
     warmth_level: Optional[int] = Field(None, ge=1, le=5)
     rain_resistant: Optional[bool] = None
+    wind_resistance: Optional[str] = None
     style: Optional[str] = None
     image_url: Optional[str] = None
     favorite: Optional[bool] = None
@@ -139,8 +150,7 @@ class ClothingItemOut(ClothingItemBase):
     user_id: int
     created_at: datetime
 
-    class Config:
-        from_attributes = True
+    model_config = ConfigDict(from_attributes=True)
 
 
 class ImageAnalysisOut(BaseModel):
@@ -154,6 +164,7 @@ class ImageAnalysisOut(BaseModel):
     thickness: str
     warmth_level: int
     rain_resistant: bool
+    wind_resistance: str = "low"
     style: str
     confidence: str
     analysis_source: str = "local"
@@ -217,8 +228,7 @@ class OutfitItemOut(BaseModel):
     role: str
     clothing_item: ClothingItemOut
 
-    class Config:
-        from_attributes = True
+    model_config = ConfigDict(from_attributes=True)
 
 
 class OutfitFeedbackCreate(BaseModel):
@@ -234,8 +244,7 @@ class OutfitFeedbackOut(BaseModel):
     feedback: str
     created_at: datetime
 
-    class Config:
-        from_attributes = True
+    model_config = ConfigDict(from_attributes=True)
 
 
 class OutfitOut(BaseModel):
@@ -254,8 +263,7 @@ class OutfitOut(BaseModel):
     feedbacks: List[OutfitFeedbackOut] = Field(default_factory=list)
     missing_categories: List[str] = Field(default_factory=list)
 
-    class Config:
-        from_attributes = True
+    model_config = ConfigDict(from_attributes=True)
 
 
 class OutfitGenerateRequest(BaseModel):
@@ -279,8 +287,7 @@ class NotificationOut(BaseModel):
     channel: str
     created_at: datetime
 
-    class Config:
-        from_attributes = True
+    model_config = ConfigDict(from_attributes=True)
 
 
 class PushSubscriptionCreate(BaseModel):

@@ -52,12 +52,17 @@ class DailyScheduler:
 
         try:
             weather = await self.weather_service.get_weather_for_user(db, user)
+            # Yinelenme kontrolü ve kayıt tarihi hava verisinin tarihine değil,
+            # kullanıcının yerel bugünkü tarihine (now_local) göre yapılır.
+            # Böylece önbellekten (cached) eski tarihli hava verisi gelse bile
+            # aynı gün mükerrer kombin/bildirim oluşmaz.
             outfit, _ = self.outfit_engine.generate_outfit_for_user(
                 db=db,
                 user=user,
                 weather=weather,
                 source="auto",
                 is_alternative=False,
+                outfit_date=today_str,
             )
             if outfit:
                 self.notification_service.send_daily_outfit_notification(

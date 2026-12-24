@@ -45,6 +45,46 @@ STYLE_COMPATIBILITY = {
     "karışık": {"sportif", "günlük", "klasik", "sokak_stili", "sokak stili", "minimalist", "şık"},
 }
 
+# ---------------------------------------------------------------------------
+# RÜZGÂR, TERMAL KONFOR VE GÜVENLİK SABİTLERİ
+# ---------------------------------------------------------------------------
+# MGM (Meteoroloji Genel Müdürlüğü) rüzgâr hızı / Bofor ölçeği karşılıkları:
+#   10-19 km/sa -> 3 kuvvet (tatlı rüzgâr)
+#   20-28 km/sa -> 4 kuvvet (orta rüzgâr)
+#   29-38 km/sa -> 5 kuvvet (sert rüzgâr)
+#   39-49 km/sa -> 6 kuvvet (kuvvetli rüzgâr)
+# ISO 7730 termal konfor standardı; hava hızı arttıkça konvektif ısı kaybı artar
+# ve hissedilen sıcaklık düşer (wind chill). Bu nedenle rüzgâr eşikleri his ve
+# gerçek sıcaklığın birlikte değerlendirildiği aşağıdaki sabitlerle tanımlanır.
+WIND_UMBRELLA_BLOCK_KMH = 35.0           # > 35 km/sa: şemsiye kesinlikle yasak (Bofor 5-6)
+WIND_MANDATORY_MIN_KMH = 25.0            # zorunlu rüzgâr kesici için alt rüzgâr eşiği (km/sa)
+MANDATORY_WINDBREAKER_TEMP_C = 5.0       # zorunlu rüzgâr kesici için hissedilen sıcaklık eşiği (°C)
+WIND_STRONG_KMH = 35.0                   # kuvvetli rüzgâr eşiği (km/sa)
+WIND_STRONG_COLD_TEMP_C = 15.0           # kuvvetli rüzgâr + bu altındaki hissedilen sıcaklıkta rüzgâr kesici zorunlu
+WIND_IMPROVE_MIN_KMH = 20.0              # rüzgâr puanlamasının devreye girdiği eşik (km/sa)
+UMBRELLA_SUBCATEGORIES = {"şemsiye", "semsiye"}
+
+
+def should_block_umbrella(wind_speed: float) -> bool:
+    """Rüzgâr hızı > 35 km/sa olduğunda şemsiye önerisi kesinlikle engellenir."""
+    return float(wind_speed or 0.0) > WIND_UMBRELLA_BLOCK_KMH
+
+
+def requires_windbreaker(effective_temp: float, wind_speed: float) -> bool:
+    """Zorunlu rüzgâr kesici kuralı.
+
+    - Hissedilen sıcaklık < 5°C ve rüzgâr >= 25 km/sa, VEYA
+    - Rüzgâr >= 35 km/sa (kuvvetli rüzgâr, Bofor 5-6) ve hissedilen sıcaklık < 15°C.
+      (Keşan poyrazı senaryosu: 8°C + 42 km/sa bu ikinci koşula girer.)
+    """
+    wind = float(wind_speed or 0.0)
+    temp = float(effective_temp)
+    if temp < MANDATORY_WINDBREAKER_TEMP_C and wind >= WIND_MANDATORY_MIN_KMH:
+        return True
+    if wind >= WIND_STRONG_KMH and temp < WIND_STRONG_COLD_TEMP_C:
+        return True
+    return False
+
 
 class OutfitGenerator:
     """Kural tabanlı, açıklanabilir yapay zekâ kombin oluşturma motoru."""
@@ -102,6 +142,13 @@ class OutfitGenerator:
     ) -> bool:
         sub = item.subcategory.lower()
 
+        # Şemsiye engeli: rüzgâr > 35 km/sa ise ters dönme / güvenlik riski nedeniyle elenir.
+        if sub in UMBRELLA_SUBCATEGORIES and should_block_umbrella(wind_speed):
+            return False
+        # Şemsiye yalnızca belirgin yağış ihtimalinde (>= %50) anlamlı bir aksesuardır.
+        if sub in UMBRELLA_SUBCATEGORIES and precip_prob < 50.0:
+            return False
+
         # Çok soğuk hava (< 12°C): şort, sandalet, atlet uygun değil
         if eff_temp < 12.0 or min_temp < 9.0:
             if sub in {"şort", "sandalet", "atlet"}:
@@ -142,6 +189,66 @@ class OutfitGenerator:
             return 2.0
         return 1.2
 
+    @staticmethod
+    def _score_fabric_thickness_wind(
+        items: List[BaseClothing],
+        eff_temp: float,
+        wind_speed: float,
+    ) -> float:
+        """Kumaş, kalınlık ve rüzgâr geçirmezlik değerlerini puanlamaya dahil eder.
+
+        Döner değer weather skoruna eklenecek puandır (yaklaşık -35 .. +35).
+        """
+        adjustment = 0.0
+        wind = float(wind_speed or 0.0)
+        wind_factor = min(1.0, wind / 40.0)
+        has_outer = any(i.category == "dis_giyim" for i in items)
+
+        for item in items:
+            fab = (item.fabric or "").lower()
+            is_outer = item.category == "dis_giyim"
+
+            # Kalınlık - sıcaklık uyumu
+            if eff_temp < 8.0:
+                if item.thickness == "kalın":
+                    adjustment += 2.0
+                elif item.thickness == "ince" and not is_outer:
+                    adjustment -= 3.0
+            elif eff_temp >= 24.0:
+                if item.thickness == "kalın":
+                    adjustment -= 3.0
+                elif item.thickness == "ince":
+                    adjustment += 1.0
+            elif 10.0 <= eff_temp < 18.0:
+                if item.thickness == "orta":
+                    adjustment += 1.0
+                elif item.thickness == "kalın" and not is_outer:
+                    adjustment -= 1.0
+
+            # Rüzgâr altında dış katmanın kumaş/rüzgâr geçirmezlik etkisi
+            if is_outer and wind >= WIND_IMPROVE_MIN_KMH:
+                if item.wind_resistance == "high":
+                    adjustment += 14.0 * wind_factor
+                elif item.wind_resistance == "medium":
+                    adjustment += 4.0 * wind_factor
+                elif item.wind_resistance == "low":
+                    adjustment -= 12.0 * wind_factor
+                else:
+                    adjustment -= 14.0 * wind_factor
+
+            # Sıcak havada serinletici kumaş ödülü / ağır kumaş cezası
+            if eff_temp >= 24.0:
+                if any(k in fab for k in ("keten", "pamuk", "viskon", "modal")):
+                    adjustment += 2.0
+                if any(k in fab for k in ("yün", "deri", "kaşe", "polar")):
+                    adjustment -= 5.0
+
+        # Rüzgârlı ama dış katmanı olmayan kombinler cezalandırılır
+        if wind >= WIND_MANDATORY_MIN_KMH and not has_outer:
+            adjustment -= 10.0 * wind_factor
+
+        return max(-35.0, min(35.0, adjustment))
+
     def _score_weather_fit(
         self,
         items: List[BaseClothing],
@@ -152,11 +259,12 @@ class OutfitGenerator:
         target_w = self._target_warmth(eff_temp)
         avg_w = sum(i.warmth_level for i in items) / len(items)
         diff = abs(avg_w - target_w)
-        score = max(0.0, 100.0 - diff * 22.0)
+        # Taban 70: bonusların tavana (100) takılıp yağmur/rüzgâr/kumaş farkını silmemesi için boşluk bırakılır.
+        score = max(0.0, 70.0 - diff * 20.0)
 
         has_outer = any(i.category == "dis_giyim" for i in items)
         if eff_temp < 16.0 and has_outer:
-            score += 10.0
+            score += 6.0
         if eff_temp < 10.0 and not has_outer:
             score -= 25.0
 
@@ -165,15 +273,18 @@ class OutfitGenerator:
             for item in items:
                 if item.category in {"dis_giyim", "ayakkabi"}:
                     if item.rain_resistant:
-                        score += 22.0
+                        score += 10.0
                     else:
-                        score -= 18.0
+                        score -= 10.0
 
-        # Rüzgâr bonusu
-        if wind_speed >= 20.0 and any(
-            i.category == "dis_giyim" and (i.rain_resistant or i.warmth_level >= 3) for i in items
+        # Rüzgâr bonusu (rüzgâr geçirmez dış katman)
+        if wind_speed >= WIND_IMPROVE_MIN_KMH and any(
+            i.category == "dis_giyim" and i.wind_resistance in {"medium", "high"} for i in items
         ):
-            score += 8.0
+            score += 5.0
+
+        # Kumaş + kalınlık + rüzgâr geçirmezlik katkısı
+        score += self._score_fabric_thickness_wind(items, eff_temp, wind_speed)
 
         return max(0.0, min(100.0, score))
 
@@ -260,13 +371,18 @@ class OutfitGenerator:
         else:
             parts.append(f"Bugün hava {weather.temperature:.0f}°C ve {weather.condition_label.lower()} olduğu için")
 
+        if weather.wind_speed >= WIND_IMPROVE_MIN_KMH:
+            parts.append(
+                f"rüzgâr {weather.wind_speed:.0f} km/sa seviyesinde olduğundan rüzgârın serinletici etkisi (wind chill) dikkate alındı"
+            )
+
         chosen_names = []
         if top:
             chosen_names.append(f"{top.color} {top.name}")
         if bottom:
             chosen_names.append(f"{bottom.color} {bottom.name}")
         if outer:
-            chosen_names.append(f"{outer.name}")
+            chosen_names.append(f"{outer.name} ({outer.wind_resistance} rüzgâr geçirmezlik)")
         if shoe:
             chosen_names.append(f"{shoe.name}")
         if acc:
@@ -279,6 +395,21 @@ class OutfitGenerator:
             parts.append("Öğle saatlerinde dış katmanını çıkarıp akşam tekrar giyerek rahat edebilirsin.")
         if weather.precipitation_probability >= 50 and any(i.rain_resistant for i in selected):
             parts.append("Yağışa dayanıklı parçalarla ıslanmaya karşı koruma sağlandı.")
+
+        # Şemsiye engeli gerekçesi
+        if should_block_umbrella(weather.wind_speed):
+            parts.append(
+                f"Rüzgâr {weather.wind_speed:.0f} km/sa (> {WIND_UMBRELLA_BLOCK_KMH:.0f} km/sa) olduğu için "
+                "şemsiye önerilmedi; ters dönme ve güvenlik riski nedeniyle şemsiye yerine rüzgâra dayanıklı dış katman tercih edilmeli."
+            )
+
+        # Zorunlu rüzgâr kesici gerekçesi
+        if requires_windbreaker(eff_temp, weather.wind_speed) and outer:
+            parts.append(
+                f"Hissedilen sıcaklık {eff_temp:.0f}°C ve rüzgâr {weather.wind_speed:.0f} km/sa olduğundan "
+                f"rüzgâr kesici {outer.name} zorunlu tutuldu."
+            )
+
         if missing:
             missing_tr = ", ".join(missing)
             parts.append(f"Not: Gardırobunda bu hava koşullarına uygun {missing_tr} eksik görünüyor.")
@@ -293,8 +424,13 @@ class OutfitGenerator:
         exclude_combo_keys: Optional[Set[Tuple[int, ...]]] = None,
         source: str = "manual",
         is_alternative: bool = False,
+        outfit_date: Optional[str] = None,
     ) -> Tuple[Optional[Outfit], List[str]]:
-        """Kullanıcının gerçek gardırobundan en yüksek puanlı kombini üretir ve DB'ye kaydeder."""
+        """Kullanıcının gerçek gardırobundan en yüksek puanlı kombini üretir ve DB'ye kaydeder.
+
+        `outfit_date`: kombin kaydının tarihi. Zamanlayıcı, önbellek hava verisi gelse bile
+        kullanıcının yerel bugünkü tarihini bu parametre ile geçirir.
+        """
         orm_items = db.query(ClothingItem).filter(ClothingItem.user_id == user.id).all()
         domain_items = [create_clothing_domain(item) for item in orm_items]
         wardrobe = Wardrobe(user_id=user.id, items=domain_items)
@@ -309,6 +445,9 @@ class OutfitGenerator:
         # Sabah, öğlen ve akşam koşullarını birlikte değerlendir
         weighted_day_temp = (weather.morning_temp * 0.30) + (weather.noon_temp * 0.40) + (weather.evening_temp * 0.30)
         eff_temp = prefs.adjust_temperature((weather.feels_like + weighted_day_temp) / 2.0)
+
+        windbreaker_required = requires_windbreaker(eff_temp, weather.wind_speed)
+        umbrella_blocked = should_block_umbrella(weather.wind_speed)
 
         def filter_cat(cat: str) -> List[BaseClothing]:
             return [
@@ -337,8 +476,22 @@ class OutfitGenerator:
         if not shoes:
             missing_categories.append("ayakkabı")
 
-        need_outer = eff_temp < 17.0 or weather.morning_temp < 13.0 or weather.precipitation_probability >= 50.0 or weather.wind_speed >= 22.0
-        if need_outer and not outers:
+        need_outer = (
+            eff_temp < 17.0
+            or weather.morning_temp < 13.0
+            or weather.precipitation_probability >= 50.0
+            or weather.wind_speed >= 22.0
+            or windbreaker_required
+        )
+
+        # Zorunlu rüzgâr kesici kuralı: yalnızca tam rüzgâr geçirmez (high) dış giyim kabul edilir.
+        if windbreaker_required:
+            outers = [o for o in outers if o.is_strictly_windproof()]
+            if not outers:
+                missing_categories.append("rüzgâr kesici (rüzgâr geçirmez dış giyim)")
+                # Gardıropta olmayan parçayı uydurmak yerine eksik parçayı açıkça bildir.
+                return None, missing_categories
+        elif need_outer and not outers:
             missing_categories.append("dış giyim")
 
         # Eğer temel parçalar (üst + alt) hiç yoksa gardıropta olmayan kıyafet uydurmadan durumu bildir
@@ -350,7 +503,19 @@ class OutfitGenerator:
         exclude_combo_keys = exclude_combo_keys or set()
 
         # Kombin adaylarını sınırlandır (performans için en iyi 6'şar parça)
-        outer_options: List[Optional[BaseClothing]] = outers[:6] if (need_outer and outers) else ([None] + outers[:3] if eff_temp < 21.0 else [None])
+        if windbreaker_required:
+            outer_options: List[Optional[BaseClothing]] = outers[:6]
+        elif need_outer and outers:
+            outer_options = outers[:6]
+        elif outers:
+            outer_options = [None] + outers[:3] if eff_temp < 21.0 else [None]
+        else:
+            outer_options = [None]
+
+        # Şemsiye engeli: rüzgâr > 35 ise aksesuar listesinden de kesin olarak çıkar.
+        if umbrella_blocked:
+            accessories = [a for a in accessories if a.subcategory.lower() not in UMBRELLA_SUBCATEGORIES]
+
         shoe_options: List[Optional[BaseClothing]] = shoes[:6] if shoes else [None]
         acc_options: List[Optional[BaseClothing]] = ([None] + accessories[:4]) if accessories else [None]
 
@@ -363,6 +528,16 @@ class OutfitGenerator:
             combo = [x for x in (top, bottom, outer, shoe, acc) if x is not None]
             combo_key = tuple(sorted(x.id for x in combo))
             if combo_key in exclude_combo_keys:
+                continue
+
+            # Zorunlu rüzgâr kesici varken dış giyimsiz kombin oluşturulamaz.
+            if windbreaker_required and not (
+                outer is not None and outer.category == "dis_giyim" and outer.is_strictly_windproof()
+            ):
+                continue
+
+            # Şemsiye engeli son güvenlik kontrolü
+            if umbrella_blocked and any(c.subcategory.lower() in UMBRELLA_SUBCATEGORIES for c in combo):
                 continue
 
             # Çok soğukta tek başına ince tişörtü dış giyim olmadan engelle
@@ -397,6 +572,7 @@ class OutfitGenerator:
                 exclude_combo_keys=set(),
                 source=source,
                 is_alternative=is_alternative,
+                outfit_date=outfit_date,
             )
 
         if best_combo is None:
@@ -406,7 +582,7 @@ class OutfitGenerator:
 
         outfit = Outfit(
             user_id=user.id,
-            date=weather.date,
+            date=outfit_date or weather.date,
             weather_data=weather.model_dump(),
             outfit_score=round(best_score, 1),
             explanation=explanation,

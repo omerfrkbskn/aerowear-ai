@@ -74,6 +74,7 @@ class ClothingItem(Base):
     thickness = Column(String(32), default="orta", nullable=False)  # ince, orta, kalın
     warmth_level = Column(Integer, default=3, nullable=False)  # 1-5
     rain_resistant = Column(Boolean, default=False, nullable=False)
+    wind_resistance = Column(String(16), nullable=True)  # none, low, medium, high (boşsa kumaştan türetilir)
     style = Column(String(64), default="günlük", nullable=False)
     image_url = Column(String(500), nullable=True)
     favorite = Column(Boolean, default=False, nullable=False)

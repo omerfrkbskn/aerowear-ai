@@ -9,6 +9,7 @@ import httpx
 from PIL import Image
 
 from app.config import get_settings
+from app.domain.clothing import derive_wind_resistance, normalize_wind_resistance
 
 logger = logging.getLogger(__name__)
 settings = get_settings()
@@ -144,6 +145,7 @@ VISION_PROMPT = (
     "thickness (sadece biri: 'ince', 'orta', 'kalın'), "
     "warmth_level (1 ile 5 arası tam sayı), "
     "rain_resistant (boolean), "
+    "wind_resistance (sadece biri: 'none', 'low', 'medium', 'high'; kumaşın rüzgâr geçirmezlik seviyesi), "
     "style (sadece biri: 'sportif', 'günlük', 'klasik', 'sokak_stili', 'minimalist', 'şık')."
 )
 
@@ -224,6 +226,9 @@ async def analyze_clothing_image_details(file_path: str, filename: str) -> Dict[
         "thickness": defaults["thickness"],
         "warmth_level": defaults["warmth_level"],
         "rain_resistant": defaults["rain_resistant"],
+        "wind_resistance": derive_wind_resistance(
+            defaults["fabric"], subcat, defaults["rain_resistant"]
+        ),
         "style": defaults["style"],
         "confidence": "orta",
         "analysis_source": "local",
@@ -281,6 +286,8 @@ async def analyze_clothing_image_details(file_path: str, filename: str) -> Dict[
         "thickness": res_thickness,
         "warmth_level": warmth,
         "rain_resistant": bool(ai_result.get("rain_resistant", fallback["rain_resistant"])),
+        "wind_resistance": normalize_wind_resistance(ai_result.get("wind_resistance"))
+        or fallback["wind_resistance"],
         "style": res_style,
         "confidence": "yüksek",
         "analysis_source": source,

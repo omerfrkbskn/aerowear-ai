@@ -32,6 +32,7 @@ interface ImageAnalyzeResponse {
   thickness: string;
   warmth_level: number;
   rain_resistant: boolean;
+  wind_resistance?: string;
   style: string;
   confidence: string;
   analysis_source: string;
@@ -151,6 +152,7 @@ export default function AddClothingModal({
       rain_resistant: rainResistant,
       style,
       image_url: imageUrl,
+      wind_resistance: editingItem?.wind_resistance ?? null,
     };
     try {
       if (editingItem) {
@@ -263,6 +265,12 @@ export default function AddClothingModal({
               <span>{analyzedBadge}</span>
             </div>
           )}
+
+          <p className="mt-3 text-[11px] leading-relaxed text-charcoal/60">
+            Gizlilik notu: Fotoğraflarınız analiz için (anahtar tanımlıysa) OpenAI/Gemini
+            servislerine gönderilebilir; anahtar tanımlı değilse yalnızca cihazınızda yerel
+            olarak işlenir.
+          </p>
         </div>
 
         <form onSubmit={handleSubmit} className="space-y-4">

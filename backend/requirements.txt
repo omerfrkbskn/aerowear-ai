@@ -17,3 +17,9 @@ pytz==2024.2
 email-validator==2.2.0
 pytest==8.3.4
 pytest-asyncio==0.24.0
+
+# --- RAG (bilgi tabanı + retriever) ---
+# Varsayılan retriever saf Python BM25 + TF-IDF'dir; ek paket gerektirmez.
+# Opsiyonel ChromaDB arka ucu için (RAG_USE_CHROMA=true ile etkinleştirilir):
+# chromadb>=0.5.0
+# Yerel LLM için Ollama ayrı bir uygulamadır: https://ollama.com (model: qwen3:4b).

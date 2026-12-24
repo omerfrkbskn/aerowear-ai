@@ -1,1 +1,1 @@
-# HavaStil AI Backend Package
+# Aerowear AI Backend Package

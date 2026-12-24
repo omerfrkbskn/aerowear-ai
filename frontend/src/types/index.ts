@@ -38,6 +38,7 @@ export interface ClothingItem {
   thickness: string;
   warmth_level: number;
   rain_resistant: boolean;
+  wind_resistance?: string | null;
   style: string;
   image_url?: string | null;
   favorite: boolean;

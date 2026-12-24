@@ -16,15 +16,15 @@ export function resolveImageUrl(url?: string | null): string | null {
 
 export function getStoredToken(): string | null {
   if (typeof window === "undefined") return null;
-  return localStorage.getItem("havastil_token");
+  return localStorage.getItem("aerowear_token");
 }
 
 export function setStoredToken(token: string | null): void {
   if (typeof window === "undefined") return;
   if (token) {
-    localStorage.setItem("havastil_token", token);
+    localStorage.setItem("aerowear_token", token);
   } else {
-    localStorage.removeItem("havastil_token");
+    localStorage.removeItem("aerowear_token");
   }
 }
 

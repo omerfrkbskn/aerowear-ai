@@ -5,6 +5,7 @@ from sqlalchemy.orm import Session
 
 from app.config import get_settings
 from app.database import get_db
+from app.domain.clothing import derive_wind_resistance, normalize_wind_resistance
 from app.models import ClothingItem, User
 from app.schemas import (
     ClothingItemCreate,
@@ -68,6 +69,7 @@ async def analyze_clothing_image(
         thickness=analysis["thickness"],
         warmth_level=analysis["warmth_level"],
         rain_resistant=analysis["rain_resistant"],
+        wind_resistance=analysis.get("wind_resistance", "low"),
         style=analysis["style"],
         confidence=analysis["confidence"],
         analysis_source=analysis["analysis_source"],
@@ -129,7 +131,19 @@ def update_clothing_item(
     if not item:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Kıyafet bulunamadı.")
 
-    for field, val in payload.model_dump(exclude_unset=True).items():
+    updates = payload.model_dump(exclude_unset=True)
+
+    # wind_resistance boş bırakıldıysa güncel kumaş/alt tür bilgisinden türet.
+    if "wind_resistance" in updates:
+        updates["wind_resistance"] = normalize_wind_resistance(updates["wind_resistance"])
+    if not normalize_wind_resistance(updates.get("wind_resistance", item.wind_resistance)):
+        updates["wind_resistance"] = derive_wind_resistance(
+            updates.get("fabric", item.fabric),
+            updates.get("subcategory", item.subcategory),
+            updates.get("rain_resistant", item.rain_resistant),
+        )
+
+    for field, val in updates.items():
         setattr(item, field, val)
     db.commit()
     db.refresh(item)

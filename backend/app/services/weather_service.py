@@ -166,7 +166,11 @@ class WeatherService:
             )
         if precip_prob >= 50:
             parts.append(f"Gün içinde %{precip_prob:.0f} yağış ihtimali var; suya dayanıklı ayakkabı ve dış giyim önerilir.")
-        if wind_speed >= 22:
+        if wind_speed > 35:
+            parts.append(
+                f"Rüzgâr {wind_speed:.0f} km/sa (Bofor 5-6) seviyesinde; şemsiye ters dönme ve güvenlik riski taşıdığı için önerilmez, rüzgâr kesici bir dış katman kullanın."
+            )
+        elif wind_speed >= 22:
             parts.append(f"Rüzgâr {wind_speed:.0f} km/sa seviyesinde; rüzgâr kesen bir dış katman konforunu artıracaktır.")
         if not parts:
             parts.append("Gün boyunca sıcaklık dengeli seyredecek; tek katman veya hafif bir dış katman yeterli olacaktır.")

@@ -1,6 +1,6 @@
 self.addEventListener("push", function (event) {
   const data = event.data ? event.data.json() : {};
-  const title = data.title || "HavaStil AI";
+  const title = data.title || "Aerowear AI";
   const options = {
     body: data.body || "Bugünün kombini hazır!",
     icon: "/icon.svg",
