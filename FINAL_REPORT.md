@@ -34,7 +34,7 @@ Bu projede **eğitilmiş bir makine öğrenmesi modeli yoktur.** Kullanıcı ger
   - `guardrail.py`: Cevap kontrol adımı — açıklamada geçen her kıyafetin kombinde olup olmadığını, rüzgâr > 35 km/sa iken şemsiye önerilmediğini ve rüzgâr kesici zorunluluğuyla çelişki bulunmadığını doğrular; ihlalde güvenli yedeğe döner.
   - `service.py`: Bu üç bileşeni `enrich_explanation` arayüzünde birleştirir.
 - **Frontend:** Next.js App Router; ana ekran (günün kombini), gardırop, ekleme modalı (fotoğraf yükleme + gizlilik notu), kombin geçmişi, hava durumu, profil, PWA manifest ve service worker.
-- **Güvenlik:** `SECRET_KEY` koda gömülü değildir; ortam değişkeni yoksa uygulama açıklayıcı `ValidationError` ile başlamayı reddeder.
+- **Güvenlik:** `SECRET_KEY` koda gömülü değildir; ortam değişkeni yoksa uygulama açıklayıcı `ValidationError` ile başlamayı reddeder. İlk kurulumda `Kurulum.bat`, `.env.example`'dan `backend/.env` oluşturup `secrets.token_urlsafe(48)` ile otomatik güvenli `SECRET_KEY` üretir.
 - **Zamanlayıcı:** Günlük kombin tekrar kontrolü ve `Outfit.date` kaydı, hava verisinin (hatta önbellekten gelen eski tarihli verinin) tarihine değil **kullanıcının kendi saat dilimindeki bugünkü tarihine** göre yapılır.
 
 ---
@@ -81,7 +81,7 @@ Zorunlu rüzgâr kesici yoksa motor eksik parçayı uydurmaz; `missing_categorie
 ## 6. Değerlendirme Sonuçları
 
 ### 6.1 Otomatik Testler
-- `pytest`: **26/26 test geçti (%100)** — çekirdek 9 senaryo, misafir/görsel analiz, Keşan poyrazı, şemsiye engeli, zorunlu rüzgâr kesici, kumaş farkı, zamanlayıcı tarih hatası, `SECRET_KEY` zorunluluğu, RAG retriever, LLM'siz fallback, guardrail halüsinasyon/çelişki testleri.
+- `pytest`: **26/26 test geçti (%100)** — çekirdek 9 senaryo, misafir/görsel analiz, Keşan poyrazı, şemsiye engeli, zorunlu rüzgâr kesici, kumaş farkı, zamanlayıcı tarih hatası, `SECRET_KEY` zorunluluğu, RAG retriever, LLM'siz fallback, guardrail halüsinasyon/çelişki testleri (`conftest.py` üzerinden `GEMINI_API_KEY` ve `OPENAI_API_KEY` sıfırlanarak dış API'lerden izole, deterministik çalışır).
 - `npm run build` (Next.js 15.1.3): **başarılı**, tip/lint hatası yok.
 
 ### 6.2 20 Senaryo × 2-3 Gardırop Otomatik Değerlendirme
