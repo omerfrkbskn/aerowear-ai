@@ -51,7 +51,7 @@ Her aday kombin `(üst, alt, dış giyim?, ayakkabı, aksesuar?)` çarpım küme
 | Tercih (`preference`) | 0.15 | Favori bonusu + geri bildirim puan düzeltmeleri |
 | Çeşitlilik (`diversity`) | 0.10 | Son 7 günde kullanılan parçalara her tekrar için −18 |
 
-**Sert filtreler (aday üretilmeden önce):** soğukta şort/sandalet/atlet; sıcakta kalın kışlık parçalar; yağışta sandalet; rüzgâr > 35 km/sa iken şemsiye; yağış ihtimali < %30 iken şemsiye; zorunlu rüzgâr kesici durumunda `wind_resistance != high` olan dış giyim; çok soğukta dış katmansız ince üst.
+**Sert filtreler (aday üretilmeden önce):** soğukta şort/sandalet/atlet; sıcakta kalın kışlık parçalar; yağışta sandalet; rüzgâr > 35 km/sa iken şemsiye; yağış ihtimali < %50 iken şemsiye; zorunlu rüzgâr kesici durumunda `wind_resistance != high` olan dış giyim; çok soğukta dış katmansız ince üst.
 
 ---
 
@@ -141,7 +141,7 @@ Aşağıdaki 16 kaynak, `literatur/` klasöründeki gerçek, tam metin açık er
 ### 7.1 Kaynak Doğrulama Notu
 - **Han vd. (2017) sayı düzeltmesi:** Önceki özetlerde geçen "%88'in üzerinde doğruluk" iddiası indirilen gerçek PDF'te (Tablo 1) doğrulanmamıştır. Tablo 1'e göre önerilen Bi-LSTM + VSE modeli **FITB doğruluğu %68.6**, **uyumluluk tahmini AUC 0.90** elde eder; rapor ve sunumlarda bu değerler kullanılmalıdır.
 - **Kapsam farkı:** Daha önceki kaynak listesindeki kurumsal web sayfaları ve standartlar bu kez yerlerini doğrulanabilir açık erişim akademik PDF'lere ve Open-Meteo resmi dokümantasyonunun PDF çıktısına bırakmıştır. Bilgi tabanı belgelerindeki MGM/ISO/WMO atıfları içerik için geçerliliğini korumaktadır; yalnızca literatür klasöründeki dosyalar bu 16 kaynakla sınırlıdır.
-- **Kimlik bilgisi:** Kapakta öğrenci numarası **2526006041** (Erva Nur Hamide Erol) olarak doğrulanmıştır.
+- **Kimlik bilgisi:** Kapakta öğrenci numaraları **Erva Nur Hamide Erol (2526006056)** ve **Ömer Faruk Baskan (2526006041)** olarak doğrulanmıştır.
 
 ## 8. Sınırlılıklar
 
