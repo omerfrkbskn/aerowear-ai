@@ -3,7 +3,6 @@
 **Ders:** Phyton Programlama
 **Proje:** Aerowear AI — Yapay Zekâ Destekli Akıllı Gardırop ve Günlük Kombin Asistanı  
 **Öğrenciler:** Erva Nur Hamide Erol — Öğrenci No: **2526006056** · Ömer Faruk Baskan — Öğrenci No: **2526006041** 
-**Tarih:** 23 Aralık 2026
 
 ---
 
