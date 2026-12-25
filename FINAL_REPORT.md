@@ -116,7 +116,7 @@ Bu sonuç, senaryoların ve beklenen parçaların aynı kural tanımından yazar
 
 ## 7. Literatür ve Kaynakça
 
-Aşağıdaki 16 kaynak, `literatur/` klasöründeki gerçek, tam metin açık erişim PDF'lerle birebir eşleşir (tümü `pypdf` ile doğrulandı; 7–55 sayfa aralığında, bozuk veya 1 sayfalık dosya yoktur). Bilgi tabanındaki MGM, ISO 7730, ISO 11092, WMO gibi kurum/standart atıfları içerik gerekçelendirmesi için korunmuştur; bunların telifli tam metinleri yeniden dağıtılamadığı için klasöre standart PDF'i yerine aynı konuyu işleyen açık erişim akademik çalışmalar konmuştur. Teslim sırasında `literatur/` içinde ReportLab özet PDF'i bulunmadığından (yalnızca README vardı) eski özetler taşınmamış, doğrudan gerçek kaynaklar indirilmiştir; `literatur/_eski_ozetler/` klasörü bu amaçla boş tutulmuştur.
+Aşağıdaki 16 kaynak, `literatur/` klasöründeki gerçek, tam metin açık erişim PDF'lerle birebir eşleşir (tümü `pypdf` ile doğrulandı; 7–55 sayfa aralığında, bozuk veya 1 sayfalık dosya yoktur). Bilgi tabanındaki MGM, ISO 7730, ISO 11092, WMO gibi kurum/standart atıfları içerik gerekçelendirmesi için korunmuştur; bunların telifli tam metinleri yeniden dağıtılamadığı için klasöre standart PDF'i yerine aynı konuyu işleyen açık erişim akademik çalışmalar konmuştur. 
 
 | # | Dosya | Kaynak ve Yıl | Konu |
 |---|-------|---------------|------|

@@ -34,7 +34,8 @@ Aerowear AI, kullanıcıların kendi dijital gardıroplarını oluşturabildiği
 │   ├── evaluation_results.md          # Üretilen sonuç tablosu
 │   ├── user_study_and_sus_template.md # Kullanıcı çalışması + SUS anket şablonu
 │   └── analyze_sus.py                 # SUS puanlama betiği
-├── FINAL_REPORT.md          # Akademik final raporu taslağı
+├── literatur/               # Literatür taraması: 16 adet açık erişim tam metin PDF
+├── FINAL_REPORT.md          # Akademik final raporu
 ├── .env.example             # Örnek çevre değişkenleri
 └── README.md
 ```
@@ -123,3 +124,9 @@ SUS analizi (şablon: `evaluation/user_study_and_sus_template.md`):
 ```powershell
 .\.venv\Scripts\python.exe evaluation\analyze_sus.py evaluation\sus_responses.csv
 ```
+
+---
+
+## Literatür Taraması
+
+Projenin moda uyumu, bağlam duyarlı öneri, termal konfor/rüzgâr soğutma, kumaş geçirgenliği, RAG ve halüsinasyon kontrolü alanlarındaki akademik dayanaklarını oluşturan **16 adet açık erişim tam metin PDF** (ve Open-Meteo dokümantasyonu) doğrudan bu repodaki `literatur/` klasörüne eklenmiştir. Kaynakların tam listesi ve doğrulama notları `FINAL_REPORT.md` (Bölüm 7) içinde yer almaktadır.
